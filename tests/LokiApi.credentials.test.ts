@@ -60,6 +60,16 @@ describe('LokiApi credential', () => {
         expect((result.headers as Record<string, string>)['X-Custom']).toBe('value1')
     })
 
+    it('does not turn credential labels into headers', async () => {
+        const credential = new LokiApi()
+        const credentials: ICredentialDataDecryptedObject = {
+            authentication: 'none',
+            labels: { label: [{ name: 'env', value: 'prod' }] }
+        }
+        const result = await credential.authenticate(credentials, baseRequestOptions())
+        expect(result.headers).toEqual({})
+    })
+
     it('forwards skipTlsValidation as skipSslCertificateValidation', async () => {
         const credential = new LokiApi()
         const credentials: ICredentialDataDecryptedObject = { authentication: 'none', skipTlsValidation: true }
