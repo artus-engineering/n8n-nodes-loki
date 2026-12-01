@@ -106,6 +106,26 @@ export class LokiApi implements ICredentialType {
             description: 'Headers sent with every request made using this credential'
         },
         {
+            displayName: 'Labels',
+            name: 'labels',
+            type: 'fixedCollection',
+            typeOptions: { multipleValues: true },
+            default: {},
+            placeholder: 'Add Label',
+            options: [
+                {
+                    displayName: 'Label',
+                    name: 'label',
+                    values: [
+                        { displayName: 'Name', name: 'name', type: 'string', default: '' },
+                        { displayName: 'Value', name: 'value', type: 'string', default: '' }
+                    ]
+                }
+            ],
+            description:
+                'Stream labels added to every entry pushed with this credential, e.g. env=prod to tell n8n instances apart. A same-name label on a Loki node overrides it.'
+        },
+        {
             displayName: 'Ignore SSL Issues (Insecure)',
             name: 'skipTlsValidation',
             type: 'boolean',

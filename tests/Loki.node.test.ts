@@ -145,6 +145,85 @@ describe('Loki node execute', () => {
         expect(result[0][0].json).toMatchObject({ success: true, statusCode: 204 })
     })
 
+    it('adds the credential labels to every stream', async () => {
+        const loki = new Loki()
+        const context = createExecuteFunctions({
+            items: 2,
+            paramsByItem: [
+                defaultParams({ message: 'first' }),
+                defaultParams({
+                    message: 'second',
+                    labels: { assignments: [{ name: 'level', value: 'error', type: 'string' }] }
+                })
+            ],
+            credentials: {
+                url: 'https://loki.example.com',
+                labels: { label: [{ name: 'env', value: 'prod' }] }
+            },
+            httpRequestWithAuthentication
+        })
+
+        await loki.execute.call(context)
+
+        const [, requestOptions] = httpRequestWithAuthentication.mock.calls[0]
+        expect(requestOptions.body.streams.map((stream: { stream: unknown }) => stream.stream)).toEqual([
+            { job: 'n8n', workflow: 'Observability', workflow_id: 'wf-1', env: 'prod' },
+            { job: 'n8n', workflow: 'Observability', workflow_id: 'wf-1', env: 'prod', level: 'error' }
+        ])
+        expect(requestOptions.headers).toEqual({})
+    })
+
+    it('lets workflow and node labels override a same-name credential label', async () => {
+        const loki = new Loki()
+        const context = createExecuteFunctions({
+            items: 2,
+            paramsByItem: [
+                defaultParams({ message: 'workflow' }),
+                defaultParams({
+                    message: 'node',
+                    labels: { assignments: [{ name: 'env', value: 'local', type: 'string' }] }
+                })
+            ],
+            credentials: {
+                url: 'https://loki.example.com',
+                labels: { label: [{ name: 'env', value: 'prod' }] }
+            },
+            httpRequestWithAuthentication,
+            parentNodes: [
+                controlNode({
+                    parameters: {
+                        operation: 'setWorkflowLogging',
+                        labels: { assignments: [{ name: 'env', value: 'staging', type: 'string' }] }
+                    }
+                })
+            ]
+        })
+
+        await loki.execute.call(context)
+
+        const [, requestOptions] = httpRequestWithAuthentication.mock.calls[0]
+        expect(requestOptions.body.streams.map((stream: { stream: { env: string } }) => stream.stream.env)).toEqual([
+            'staging',
+            'local'
+        ])
+    })
+
+    it('rejects an invalid credential label name', async () => {
+        const loki = new Loki()
+        const context = createExecuteFunctions({
+            items: 1,
+            paramsByItem: [defaultParams()],
+            credentials: {
+                url: 'https://loki.example.com',
+                labels: { label: [{ name: 'my-env', value: 'prod' }] }
+            },
+            httpRequestWithAuthentication
+        })
+
+        await expect(loki.execute.call(context)).rejects.toThrow(/Invalid label name "my-env"/)
+        expect(httpRequestWithAuthentication).not.toHaveBeenCalled()
+    })
+
     it('serializes JSON fields into the log line', async () => {
         const loki = new Loki()
         const context = createExecuteFunctions({

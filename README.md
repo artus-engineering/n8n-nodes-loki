@@ -86,6 +86,7 @@ Create a **Loki API** credential and configure:
 | **Header Name / Header Secret**  | Shown for Header Auth, e.g. an `X-Api-Key` header                                                                          |
 | **Tenant ID (X-Scope-OrgID)**    | Sent as `X-Scope-OrgID` for multi-tenant Loki setups. Leave empty otherwise                                                |
 | **Custom Headers**               | Arbitrary name/value headers sent with every request                                                                       |
+| **Labels**                       | Stream labels added to every entry pushed with this credential, e.g. `env=prod` to tell n8n instances apart                |
 | **Ignore SSL Issues (Insecure)** | Accept self-signed or otherwise invalid TLS certificates                                                                   |
 
 Use **Test** on the credential to verify connectivity (calls `GET /loki/api/v1/labels`).
@@ -126,7 +127,7 @@ Every log entry is tagged with the current workflow without extra fields on the 
 | `execution_id`  | [Structured metadata](https://grafana.com/docs/loki/latest/get-started/labels/structured-metadata/) | High cardinality — a new value every run, so it must not become a stream label |
 | Entry timestamp | Loki value tuple (`[ts, line]`)                                                                     | Already produced automatically. Do not add a `timestamp` label or JSON field   |
 
-A user-defined label or metadata key of the same name wins over the injected value. Structured metadata requires Loki 3.0+ with a TSDB schema v13.
+A user-defined label or metadata key of the same name wins over the injected value. Labels are merged in this order, later ones winning: automatic context, credential **Labels**, Set Workflow Logging, Send Log. Structured metadata requires Loki 3.0+ with a TSDB schema v13.
 
 ## Workflow-level logging toggle
 

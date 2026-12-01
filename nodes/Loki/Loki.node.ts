@@ -33,23 +33,28 @@ import {
 } from './GenericFunctions'
 import { lokiProperties } from './LokiDescription'
 
-function readNameValueMap(this: IExecuteFunctions, parameterName: string, itemIndex: number): Record<string, string> {
-    const rows = normalizeNameValueRows(this.getNodeParameter(parameterName, itemIndex, {}))
+function toNameValueMap(raw: unknown): Record<string, string> {
     const mapped: Record<string, string> = {}
-    for (const { name, value } of rows) {
+    for (const { name, value } of normalizeNameValueRows(raw)) {
         mapped[name] = value
     }
     return mapped
 }
 
+function readNameValueMap(this: IExecuteFunctions, parameterName: string, itemIndex: number): Record<string, string> {
+    return toNameValueMap(this.getNodeParameter(parameterName, itemIndex, {}))
+}
+
 function readLabels(
     this: IExecuteFunctions,
     itemIndex: number,
+    credentialLabels: Record<string, string>,
     workflowLabels: Record<string, string>
 ): Record<string, string> {
     const workflow = this.getWorkflow()
     return {
         ...buildContextLabels({ workflowId: workflow.id, workflowName: workflow.name }),
+        ...credentialLabels,
         ...workflowLabels,
         ...readNameValueMap.call(this, 'labels', itemIndex)
     }
@@ -206,10 +211,15 @@ function runControlNode(this: IExecuteFunctions, items: INodeExecutionData[]): I
     }))
 }
 
-function readLogEntry(this: IExecuteFunctions, itemIndex: number, defaults: ResolvedWorkflowDefaults): LokiLogEntry {
+function readLogEntry(
+    this: IExecuteFunctions,
+    itemIndex: number,
+    credentialLabels: Record<string, string>,
+    defaults: ResolvedWorkflowDefaults
+): LokiLogEntry {
     const timestamp = this.getNodeParameter('options.timestamp', itemIndex, '') as string
     return {
-        labels: readLabels.call(this, itemIndex, defaults.labels),
+        labels: readLabels.call(this, itemIndex, credentialLabels, defaults.labels),
         line: readLine.call(this, itemIndex),
         timestampNs: toNanoseconds(timestamp || undefined, this.getNode()),
         metadata: readMetadata.call(this, itemIndex, defaults.structuredMetadata)
@@ -221,7 +231,8 @@ function collectEntries(
     items: INodeExecutionData[],
     returnData: INodeExecutionData[],
     context: WorkflowContext,
-    firstItemDefaults: ResolvedWorkflowDefaults
+    firstItemDefaults: ResolvedWorkflowDefaults,
+    credentialLabels: Record<string, string>
 ): IndexedEntry[] {
     const entries: IndexedEntry[] = []
 
@@ -230,7 +241,7 @@ function collectEntries(
             const defaults =
                 itemIndex === 0 ? firstItemDefaults : resolveWorkflowDefaults.call(this, context, items, itemIndex)
             entries.push({
-                entry: readLogEntry.call(this, itemIndex, defaults),
+                entry: readLogEntry.call(this, itemIndex, credentialLabels, defaults),
                 itemIndex
             })
         } catch (error) {
@@ -355,7 +366,8 @@ export class Loki implements INodeType {
 
         const credentials = await this.getCredentials('lokiApi')
         const pushUrl = resolvePushUrl(credentials.url as string, this.getNode())
-        const entries = collectEntries.call(this, items, returnData, context, defaults)
+        const credentialLabels = toNameValueMap(credentials.labels)
+        const entries = collectEntries.call(this, items, returnData, context, defaults, credentialLabels)
 
         const options = this.getNodeParameter('options', 0, {}) as IDataObject
         const batchAllItems = this.getNodeParameter('options.batchAllItems', 0, true) as boolean
