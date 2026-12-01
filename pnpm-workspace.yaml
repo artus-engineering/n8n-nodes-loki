@@ -9,19 +9,19 @@ allowBuilds:
   ssh2: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - "@n8n/ai-node-sdk@0.38.5"
-  - "@n8n/ai-utilities@0.41.5"
-  - "@n8n/api-types@1.48.5"
-  - "@n8n/backend-common@1.48.5"
-  - "@n8n/backend-network@1.22.5"
-  - "@n8n/decorators@1.48.5"
-  - "@n8n/eslint-plugin-community-nodes@0.40.1"
-  - "@n8n/expression-runtime@0.39.4"
-  - "@n8n/inbound-auth@0.7.4"
-  - "@n8n/node-cli@0.57.5"
-  - "@n8n/permissions@0.84.1"
-  - "@n8n/utils@1.55.1"
-  - n8n-workflow@2.48.4
+  - "@n8n/ai-node-sdk@0.39.8"
+  - "@n8n/ai-utilities@0.42.8"
+  - "@n8n/api-types@1.49.7"
+  - "@n8n/backend-common@1.49.8"
+  - "@n8n/backend-network@1.23.8"
+  - "@n8n/decorators@1.49.7"
+  - "@n8n/eslint-plugin-community-nodes@0.41.0"
+  - "@n8n/expression-runtime@0.40.6"
+  - "@n8n/inbound-auth@0.8.6"
+  - "@n8n/node-cli@0.58.8"
+  - "@n8n/permissions@0.85.1"
+  - "@n8n/utils@1.56.0"
+  - n8n-workflow@2.49.6
 overrides:
   # Prototype pollution; remove when every path resolves to >=4.7.10 (pnpm audit, 2026-11-24).
   handlebars@>=3.0.0 <=4.7.9: ^4.7.10
