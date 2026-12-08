@@ -6,5 +6,5 @@ holds:
     reason: "TypeScript 7 breaks n8n-node lint (typescript-estree TypeError reading 'Cjs' from typescript@7); reproduced locally 2026-12-01 with @n8n/node-cli@0.58.8"
     source: automation
     since: 2026-11-24
-    last_checked: 2026-12-01
+    last_checked: 2026-12-08
     migration_pr: null
