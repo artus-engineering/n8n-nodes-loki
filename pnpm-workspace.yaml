@@ -18,24 +18,26 @@ minimumReleaseAgeExclude:
   - "@n8n/eslint-plugin-community-nodes@0.41.0"
   - "@n8n/expression-runtime@0.40.6 || 1.4.3"
   - "@n8n/inbound-auth@0.8.6 || 1.4.3"
-  - "@n8n/node-cli@0.58.8 || 1.4.4"
+  - "@n8n/node-cli@0.58.8 || 1.5.6"
   - "@n8n/permissions@0.85.1"
   - "@n8n/utils@1.56.0"
-  - n8n-workflow@2.49.6 || 3.4.3
-  - lefthook-android-arm64@2.3.2
-  - lefthook-darwin-arm64@2.3.2
-  - lefthook-darwin-x64@2.3.2
-  - lefthook-freebsd-arm64@2.3.2
-  - lefthook-freebsd-x64@2.3.2
-  - lefthook-linux-arm64@2.3.2
-  - lefthook-linux-x64@2.3.2
-  - lefthook-openbsd-arm64@2.3.2
-  - lefthook-openbsd-x64@2.3.2
-  - lefthook-windows-arm64@2.3.2
-  - lefthook-windows-x64@2.3.2
-  - lefthook@2.3.2
+  - n8n-workflow@2.49.6 || 3.5.3
+  - lefthook-android-arm64@2.3.3
+  - lefthook-darwin-arm64@2.3.3
+  - lefthook-darwin-x64@2.3.3
+  - lefthook-freebsd-arm64@2.3.3
+  - lefthook-freebsd-x64@2.3.3
+  - lefthook-linux-arm64@2.3.3
+  - lefthook-linux-x64@2.3.3
+  - lefthook-openbsd-arm64@2.3.3
+  - lefthook-openbsd-x64@2.3.3
+  - lefthook-windows-arm64@2.3.3
+  - lefthook-windows-x64@2.3.3
+  - lefthook@2.3.3
   - "@n8n/config@3.4.3"
 overrides:
+  # css-what moderate (GHSA-4x64-245j-54h4 et al.) via @n8n/eslint-plugin-community-nodes>css-select; remove when path pulls >=8.1.0.
+  css-what@<8.1.0: ^8.1.0
   # Prototype pollution; remove when every path resolves to >=4.7.10 (pnpm audit, 2026-11-24).
   handlebars@>=3.0.0 <=4.7.9: ^4.7.10
   # qs arrayLimit bypass GHSA-6w27-2q86-4qqm; remove when lockfile no longer contains <6.16.1.

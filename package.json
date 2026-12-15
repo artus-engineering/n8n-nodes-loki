@@ -1,7 +1,7 @@
 {
     "name": "@artus-engineering/n8n-nodes-loki",
-    "version": "1.2.1",
-    "packageManager": "pnpm@12.26.0",
+    "version": "1.2.2",
+    "packageManager": "pnpm@12.29.0",
     "description": "n8n community node to write log lines to Grafana Loki.",
     "license": "MIT",
     "homepage": "https://artus-engineering.de",
@@ -39,12 +39,12 @@
         "n8n-workflow": "*"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.10",
-        "@n8n/node-cli": "1.4.4",
+        "@biomejs/biome": "2.6.11",
+        "@n8n/node-cli": "1.5.6",
         "@vitest/coverage-v8": "5.1.2",
-        "eslint": "10.16.0",
-        "lefthook": "2.3.2",
-        "n8n-workflow": "3.4.3",
+        "eslint": "10.17.0",
+        "lefthook": "2.3.3",
+        "n8n-workflow": "3.5.3",
         "typescript": "6.0.3",
         "vitest": "5.1.2"
     }
