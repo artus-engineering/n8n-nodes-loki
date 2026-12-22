@@ -18,10 +18,10 @@ minimumReleaseAgeExclude:
   - "@n8n/eslint-plugin-community-nodes@0.41.0"
   - "@n8n/expression-runtime@0.40.6 || 1.4.3"
   - "@n8n/inbound-auth@0.8.6 || 1.4.3"
-  - "@n8n/node-cli@0.58.8 || 1.5.6"
+  - "@n8n/node-cli@0.58.8 || 1.6.5"
   - "@n8n/permissions@0.85.1"
   - "@n8n/utils@1.56.0"
-  - n8n-workflow@2.49.6 || 3.5.3
+  - n8n-workflow@2.49.6 || 3.6.2
   - lefthook-android-arm64@2.3.3
   - lefthook-darwin-arm64@2.3.3
   - lefthook-darwin-x64@2.3.3
@@ -36,7 +36,7 @@ minimumReleaseAgeExclude:
   - lefthook@2.3.3
   - "@n8n/config@3.4.3"
 overrides:
-  # css-what moderate (GHSA-4x64-245j-54h4 et al.) via @n8n/eslint-plugin-community-nodes>css-select; remove when path pulls >=8.1.0.
+  # css-what moderate (GHSA-4x64-245j-54h4 et al.) via @n8n/eslint-plugin-community-nodes>css-select; remove when path pulls >=8.1.0 without override.
   css-what@<8.1.0: ^8.1.0
   # Prototype pollution; remove when every path resolves to >=4.7.10 (pnpm audit, 2026-11-24).
   handlebars@>=3.0.0 <=4.7.9: ^4.7.10
@@ -52,3 +52,5 @@ overrides:
   minimatch@>=11.0.6 <=11.0.9: ^11.0.10
   # glob CLI command injection; remove when toolchain no longer pulls <=14.0.1.
   glob@>=9.0.0 <=14.0.1: ^14.0.2
+  # semver ReDoS GHSA-rfgr-cjwv-66j6; remove when all paths resolve to >=7.8.6.
+  semver@>=7.0.0 <7.8.6: ^7.8.6
