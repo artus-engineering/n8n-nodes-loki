@@ -18,6 +18,7 @@ import {
     emptyWorkflowDefaults,
     findSubWorkflowTrigger,
     findWorkflowLoggingSettings,
+    forEachInOrder,
     type LokiLogEntry,
     mergeResolvedDefaults,
     mergeWorkflowDefaults,
@@ -375,9 +376,9 @@ export class Loki implements INodeType {
         const additionalHeaders = readAdditionalHeaders.call(this, 0, defaults.additionalHeaders)
         const batches = batchAllItems ? [entries] : entries.map(item => [item])
 
-        for (const batch of batches) {
-            await pushBatch.call(this, batch, pushUrl, additionalHeaders, timeout, returnData)
-        }
+        await forEachInOrder(batches, batch =>
+            pushBatch.call(this, batch, pushUrl, additionalHeaders, timeout, returnData)
+        )
 
         return [returnData]
     }

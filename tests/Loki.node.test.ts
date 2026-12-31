@@ -1,5 +1,5 @@
 import type { IExecuteFunctions, INode, NodeTypeAndVersion } from 'n8n-workflow'
-import { NodeApiError, NodeOperationError } from 'n8n-workflow'
+import { NodeApiError, NodeOperationError, sleep } from 'n8n-workflow'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Loki } from '../nodes/Loki/Loki.node'
 import codex from '../nodes/Loki/Loki.node.json'
@@ -300,6 +300,49 @@ describe('Loki node execute', () => {
 
         await loki.execute.call(context)
 
+        expect(httpRequestWithAuthentication).toHaveBeenCalledTimes(2)
+    })
+
+    function unbatchedContext(continueOnFail: boolean) {
+        const options = { ...(defaultParams().options as Record<string, unknown>), batchAllItems: false }
+        return createExecuteFunctions({
+            items: 3,
+            paramsByItem: ['first', 'second', 'third'].map(message => defaultParams({ message, options })),
+            httpRequestWithAuthentication,
+            continueOnFail
+        })
+    }
+
+    it('sends unbatched items one after the other and keeps their order', async () => {
+        const steps: string[] = []
+        httpRequestWithAuthentication.mockImplementation(async (_type, request) => {
+            const line = request.body.streams[0].values[0][1]
+            steps.push(`start ${line}`)
+            await sleep(line === 'first' ? 20 : 0)
+            steps.push(`end ${line}`)
+            if (line === 'second') throw new Error('502 - gateway timeout')
+            return { statusCode: 204 }
+        })
+
+        const [out] = await new Loki().execute.call(unbatchedContext(true))
+
+        expect(steps).toEqual(['start first', 'end first', 'start second', 'end second', 'start third', 'end third'])
+        expect(out).toEqual([
+            { json: expect.objectContaining({ success: true }), pairedItem: { item: 0 } },
+            { json: { error: '502 - gateway timeout' }, pairedItem: { item: 1 } },
+            { json: expect.objectContaining({ success: true }), pairedItem: { item: 2 } }
+        ])
+    })
+
+    it('stops at the first failed request without continueOnFail', async () => {
+        httpRequestWithAuthentication
+            .mockResolvedValueOnce({ statusCode: 204 })
+            .mockRejectedValueOnce(new Error('502 - gateway timeout'))
+
+        await expect(new Loki().execute.call(unbatchedContext(false))).rejects.toMatchObject({
+            constructor: NodeApiError,
+            context: { itemIndex: 1 }
+        })
         expect(httpRequestWithAuthentication).toHaveBeenCalledTimes(2)
     })
 
