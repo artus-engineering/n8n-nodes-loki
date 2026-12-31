@@ -176,9 +176,7 @@ export class LokiApi implements ICredentialType {
         requestOptions: IHttpRequestOptions
     ): Promise<IHttpRequestOptions> {
         // An error in here has to reach n8n as a rejected promise, so do not call applyCredentials directly.
-        return new Promise(resolve => {
-            resolve(applyCredentials(credentials, requestOptions))
-        })
+        return Promise.resolve().then(() => applyCredentials(credentials, requestOptions))
     }
 
     test: ICredentialTestRequest = {
