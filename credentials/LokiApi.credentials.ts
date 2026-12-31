@@ -6,6 +6,43 @@ import type {
     INodeProperties
 } from 'n8n-workflow'
 
+function applyCredentials(
+    credentials: ICredentialDataDecryptedObject,
+    requestOptions: IHttpRequestOptions
+): IHttpRequestOptions {
+    const headers: Record<string, string> = { ...(requestOptions.headers as Record<string, string>) }
+
+    if (credentials.authentication === 'basicAuth') {
+        requestOptions.auth = {
+            username: credentials.username as string,
+            password: credentials.password as string
+        }
+    } else if (credentials.authentication === 'bearerToken') {
+        headers.Authorization = `Bearer ${credentials.token as string}`
+    } else if (credentials.authentication === 'headerAuth') {
+        const headerName = credentials.headerName as string
+        if (headerName) {
+            headers[headerName] = credentials.headerSecret as string
+        }
+    }
+
+    if (credentials.tenantId) {
+        headers['X-Scope-OrgID'] = credentials.tenantId as string
+    }
+
+    for (const entry of ((credentials.customHeaders as { header?: Array<{ name: string; value: string }> })?.header ??
+        []) as Array<{ name: string; value: string }>) {
+        if (entry.name) {
+            headers[entry.name] = entry.value
+        }
+    }
+
+    requestOptions.headers = headers
+    requestOptions.skipSslCertificateValidation = credentials.skipTlsValidation as boolean
+
+    return requestOptions
+}
+
 export class LokiApi implements ICredentialType {
     name = 'lokiApi'
 
@@ -134,41 +171,12 @@ export class LokiApi implements ICredentialType {
         }
     ]
 
-    async authenticate(
+    authenticate(
         credentials: ICredentialDataDecryptedObject,
         requestOptions: IHttpRequestOptions
     ): Promise<IHttpRequestOptions> {
-        const headers: Record<string, string> = { ...(requestOptions.headers as Record<string, string>) }
-
-        if (credentials.authentication === 'basicAuth') {
-            requestOptions.auth = {
-                username: credentials.username as string,
-                password: credentials.password as string
-            }
-        } else if (credentials.authentication === 'bearerToken') {
-            headers.Authorization = `Bearer ${credentials.token as string}`
-        } else if (credentials.authentication === 'headerAuth') {
-            const headerName = credentials.headerName as string
-            if (headerName) {
-                headers[headerName] = credentials.headerSecret as string
-            }
-        }
-
-        if (credentials.tenantId) {
-            headers['X-Scope-OrgID'] = credentials.tenantId as string
-        }
-
-        for (const entry of ((credentials.customHeaders as { header?: Array<{ name: string; value: string }> })
-            ?.header ?? []) as Array<{ name: string; value: string }>) {
-            if (entry.name) {
-                headers[entry.name] = entry.value
-            }
-        }
-
-        requestOptions.headers = headers
-        requestOptions.skipSslCertificateValidation = credentials.skipTlsValidation as boolean
-
-        return requestOptions
+        // An error in here has to reach n8n as a rejected promise, so do not call applyCredentials directly.
+        return Promise.resolve().then(() => applyCredentials(credentials, requestOptions))
     }
 
     test: ICredentialTestRequest = {

@@ -586,3 +586,8 @@ export function mergeWorkflowDefaults(
 
     return defaults
 }
+
+/** Runs the task for one item after the other, never two at once, and stops at the first error. */
+export async function forEachInOrder<T>(items: Iterable<T>, task: (item: T) => Promise<void>): Promise<void> {
+    await Array.from(items).reduce((previous, item) => previous.then(() => task(item)), Promise.resolve())
+}

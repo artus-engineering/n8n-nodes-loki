@@ -77,6 +77,13 @@ describe('LokiApi credential', () => {
         expect(result.skipSslCertificateValidation).toBe(true)
     })
 
+    it('reports malformed credential data as a rejected promise instead of throwing', async () => {
+        const credential = new LokiApi()
+        const credentials: ICredentialDataDecryptedObject = { authentication: 'none', customHeaders: { header: 5 } }
+        const result = credential.authenticate(credentials, baseRequestOptions())
+        await expect(result).rejects.toBeInstanceOf(TypeError)
+    })
+
     it('strips a push path from the credential test base URL expression', () => {
         const credential = new LokiApi()
         expect(credential.test.request.baseURL).toBe(
